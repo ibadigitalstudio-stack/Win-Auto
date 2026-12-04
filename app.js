@@ -278,6 +278,8 @@
   }
   function renderGrid() {
     var list = filtered();
+    // за замовчуванням спершу товари з фото, далі — у наявності (сортування стабільне)
+    if (state.sort === 'def') list.sort(function (a, b) { return (!a.img - !b.img) || (!a.s - !b.s); });
     if (state.sort === 'asc') list.sort(function (a, b) { return a.p - b.p; });
     if (state.sort === 'desc') list.sort(function (a, b) { return b.p - a.p; });
     if (state.sort === 'name') list.sort(function (a, b) { return a.n.localeCompare(b.n, 'uk'); });

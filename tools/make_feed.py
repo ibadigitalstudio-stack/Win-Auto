@@ -46,7 +46,7 @@ def item(p):
     link = f"{SITE}/catalog.html?" + urllib.parse.urlencode({'brand': car_b, 'model': car_m, 'cat': 'all', 'p': p['id']})
     ptype = cats.get(p['g'], '') + (' > ' + p['sg'] if p.get('sg') else '')
     out = [f"<g:id>{esc(p['id'])}</g:id>", f"<g:title>{esc(title[:150])}</g:title>", f"<g:description>{esc(desc[:5000])}</g:description>",
-           f"<g:link>{esc(link)}</g:link>", f"<g:image_link>{SITE}/{esc(p['img'])}</g:image_link>",
+           f"<g:link>{esc(link)}</g:link>", f"<g:image_link>{esc(p['img'] if p['img'].startswith('http') else SITE + '/' + p['img'])}</g:image_link>",
            '<g:availability>in_stock</g:availability>', f"<g:price>{round(p['p'])} UAH</g:price>", '<g:condition>new</g:condition>',
            '<g:brand>Win Auto</g:brand>', '<g:identifier_exists>no</g:identifier_exists>',
            '<g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>',
@@ -65,7 +65,7 @@ for b, _ in brands:
     for p in json.loads(t[t.index(']=') + 2: t.rstrip().rindex(';')]):
         # у фід — лише товари з фото, ціною й у наявності (вимоги Google)
         if p['id'] in seen or not p.get('img') or not p.get('p') or not p.get('s'): continue
-        if not os.path.exists(os.path.join(root, p['img'])): continue
+        if not p['img'].startswith('http') and not os.path.exists(os.path.join(root, p['img'])): continue
         seen.add(p['id']); items.append(item(p))
 
 feed = f"""<?xml version="1.0" encoding="UTF-8"?>

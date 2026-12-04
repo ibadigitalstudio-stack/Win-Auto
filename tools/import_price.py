@@ -3,6 +3,7 @@
 # Запуск з папки win-auto:  python3 tools/import_price.py ~/Downloads/PriceList.xlsx [--markup 15]
 # Беруться лише товари в наявності (Qty > 0). Ціна = «Price With VAT» + націнка, округлена до гривні.
 # Марки й моделі: наявні на сайті (tools/site_models.json) лишаються, товари прив'язуються до них; решта додається з прайсу.
+# Після імпорту автоматично додаються товари kyivparts (tools/merge_kyivparts.py).
 # Фото: якщо файл з колонки «Image File» лежить у img/, товар отримує фото; інакше — «Фото очікується».
 import json, os, re, sys, zipfile, collections, xml.etree.ElementTree as ET
 
@@ -273,3 +274,7 @@ print(f"Товарів: {len(seen_ids)} (записів по марках: {tota
 print(f"З фото: {sum(1 for v in by_brand.values() for p in v if p['img'])}")
 cat_n = collections.Counter(p['g'] for v in by_brand.values() for p in v)
 print('Категорії:', ', '.join(f"{c['t']}: {cat_n.get(c['id'], 0)}" for c in CATS))
+
+# товари kyivparts (tools/kyivparts.json) лишаються в каталозі після кожного імпорту прайсу
+import subprocess
+subprocess.run([sys.executable, os.path.join(here, 'merge_kyivparts.py')], check=True)
